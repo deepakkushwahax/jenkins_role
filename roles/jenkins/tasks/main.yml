@@ -1,0 +1,39 @@
+---
+# Install Jenkins
+- name: Ensure Java is installed
+  apt:
+    name: openjdk-11-jdk
+    state: present
+  become: yes
+  when: ansible_os_family == "Debian"
+
+- name: Add Jenkins repo key
+  apt_key:
+    url: "{{ jenkins_repo_key_url }}"
+    state: present
+  become: yes
+
+- name: Add Jenkins repo
+  apt_repository:
+    repo: "{{ jenkins_repo_url }}"
+    state: present
+  become: yes
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+  become: yes
+
+- name: Install Jenkins
+  apt:
+    name: "{{ jenkins_pkg }}"
+    state: present
+  become: yes
+
+- name: Ensure Jenkins service is started and enabled
+  service:
+    name: jenkins
+    state: started
+    enabled: yes
+  become: yes
+  notify: Restart Jenkins
